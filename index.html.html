@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>PraJá - Encontre profissionais perto de você</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CONFIGURAÇÕES GERAIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        /* ===== TELA DE LOGIN ===== */
+        #loginPage {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #0066ff, #00b3ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #loginPage.hidden {
+            display: none;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-container .logo {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 700;
+            color: #0066ff;
+            margin-bottom: 8px;
+        }
+
+        .login-container .logo span {
+            color: #FFD600;
+        }
+
+        .login-container .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .login-container .subtitle strong {
+            color: #0066ff;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            transition: .3s;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            border-color: #0066ff;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0,102,255,0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        .form-group .input-icon {
+            position: relative;
+        }
+
+        .form-group .input-icon .icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+        }
+
+        .form-group .input-icon input {
+            padding-left: 44px;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #0066ff, #00b3ff);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: .3s;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(0,102,255,0.3);
+        }
+
+        .btn-login:active {
+            transform: scale(0.97);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-error {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+            text-align: center;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .login-footer a {
+            color: #0066ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* ===== STATUS BAR ===== */
+        .status-bar {
+            background: #0066ff;
+            color: white;
+            padding: 8px 20px 5px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+        .status-bar .time { font-weight: 600; }
+        .status-icons { display: flex; gap: 6px; font-size: 13px; }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            background: #0066ff;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .app-header .logo { font-size: 24px; font-weight: 700; }
+        .app-header .logo span { color: #FFD600; }
+        .header-actions { display: flex; gap: 18px; font-size: 20px; }
+        .header-actions span { cursor: pointer; position: relative; }
+        .badge-header {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #ff4444;
+            color: white;
+            font-size: 9px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* ===== TELAS (PAGES) ===== */
+        .page {
+            display: none;
+            padding-bottom: 80px;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== BARRA DE PESQUISA ===== */
+        .search-bar {
+            padding: 15px 20px;
+            background: white;
+            margin: 0 16px 16px;
+            border-radius: 16px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: -10px;
+            position: relative;
+            z-index: 10;
+        }
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+        }
+        .search-bar input::placeholder { color: #999; }
+        .search-bar .icon { color: #0066ff; font-size: 18px; cursor: pointer; }
+
+        /* ===== CONTAINER ===== */
+        .container { padding: 0 16px; }
+
+        /* ===== LOCALIZAÇÃO ===== */
+        .location-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0 15px;
+        }
+        .location-info { display: flex; align-items: center; gap: 8px; }
+        .location-info .pin { font-size: 20px; }
+        .location-info .address { font-weight: 600; font-size: 15px; }
+        .location-info .address small { font-weight: 400; color: #666; font-size: 12px; display: block; }
+        .location-info .address .gps-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            font-size: 9px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+        .location-action {
+            color: #0066ff;
+            font-weight: 500;
+            font-size: 13px;
+            background: #e8f0fe;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* ===== SEÇÃO ===== */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-title a {
+            font-size: 13px;
+            color: #0066ff;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* ===== CATEGORIAS ===== */
+        .categories-scroll {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding: 4px 0 12px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .categories-scroll::-webkit-scrollbar { display: none; }
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            background: white;
+            padding: 14px 10px 10px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: .2s;
+            border: 2px solid transparent;
+        }
+        .category-item:active { transform: scale(0.95); }
+        .category-item.selected {
+            border-color: #0066ff;
+            background: #e8f0fe;
+        }
+        .category-item .icon { font-size: 28px; margin-bottom: 6px; }
+        .category-item .name { font-size: 11px; font-weight: 500; text-align: center; color: #333; }
+
+        /* ===== BANNER ===== */
+        .banner {
+            background: linear-gradient(135deg, #0066ff, #00b3ff);
+            border-radius: 16px;
+            padding: 20px 24px;
+            color: white;
+            margin: 16px 0 20px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .banner h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+        .banner p { font-size: 13px; opacity: 0.9; margin-bottom: 12px; }
+        .banner .btn-banner {
+            background: white;
+            color: #0066ff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .banner .btn-banner:active { transform: scale(0.95); }
+        .banner .emoji-bg { position: absolute; right: -10px; bottom: -10px; font-size: 80px; opacity: 0.15; }
+
+        /* ===== LISTA DE PROFISSIONAIS ===== */
+        .professional-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .professional-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: .2s;
+        }
+        .professional-card:active { transform: scale(0.98); }
+        .professional-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e8f0fe, #d4e4ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+        .professional-info { flex: 1; }
+        .professional-info .name { font-weight: 600; font-size: 15px; }
+        .professional-info .specialty { font-size: 13px; color: #666; }
+        .professional-info .rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #f5a623;
+            margin-top: 2px;
+        }
+        .professional-info .rating span { color: #666; }
+        .professional-price { text-align: right; }
+        .professional-price .price { font-weight: 700; color: #0066ff; font-size: 16px; }
+        .professional-price .per-hour { font-size: 11px; color: #999; }
+
+        /* ===== BOTÃO FLUTUANTE ===== */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0066ff, #00b3ff);
+            color: white;
+            border: none;
+            font-size: 28px;
+            box-shadow: 0 4px 20px rgba(0,102,255,0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fab:active { transform: scale(0.9); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            transition: .4s;
+            z-index: 9999;
+            white-space: nowrap;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ===== NAVEGAÇÃO INFERIOR ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 0 12px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            border-top: 1px solid rgba(0,0,0,0.04);
+            z-index: 999;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border: none;
+            background: none;
+            font-family: 'Poppins', sans-serif;
+            transition: .2s;
+            position: relative;
+        }
+        .nav-item .icon { font-size: 22px; }
+        .nav-item .label { font-size: 10px; font-weight: 500; color: #888; }
+        .nav-item.active .label { color: #0066ff; }
+        .nav-item.active .icon { color: #0066ff; }
+        .nav-item .badge {
+            position: absolute;
+            top: -2px;
+            right: 2px;
+            background: #ff4444;
+            color: white;
+            font-size: 9px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            padding: 0 4px;
+        }
+
+        /* ===== TELA DE PEDIDOS ===== */
+        .order-list { display: flex; flex-direction: column; gap: 12px; }
+        .order-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #0066ff;
+        }
+        .order-card .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .order-card .order-header .status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-active { background: #cce5ff; color: #004085; }
+        .status-done { background: #d4edda; color: #155724; }
+        .order-card .order-detail { font-size: 14px; color: #555; }
+        .order-card .order-detail strong { color: #1a1a2e; }
+        .order-card .order-photos {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .order-card .order-photos img {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #e8e8e8;
+        }
+
+        /* ===== TELA DE CHAT ===== */
+        .chat-list { display: flex; flex-direction: column; gap: 12px; }
+        .chat-item {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .chat-item:active { transform: scale(0.98); }
+        .chat-item .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e8f0fe, #d4e4ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .chat-item .chat-info { flex: 1; }
+        .chat-item .chat-info .name { font-weight: 600; font-size: 15px; }
+        .chat-item .chat-info .last-msg {
+            font-size: 13px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+        .chat-item .chat-time { font-size: 11px; color: #999; }
+        .chat-item .unread {
+            background: #0066ff;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        /* ===== TELA DE PERFIL ===== */
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .profile-card .avatar-big {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0066ff, #00b3ff);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: white;
+        }
+        .profile-card .name { font-size: 22px; font-weight: 600; }
+        .profile-card .cpf { color: #666; font-size: 13px; margin-bottom: 2px; }
+        .profile-card .email { color: #666; font-size: 14px; margin-bottom: 2px; }
+        .profile-card .phone { color: #666; font-size: 14px; }
+        .profile-card .address { color: #666; font-size: 13px; margin-top: 6px; padding: 8px; background: #f8f9fa; border-radius: 8px; }
+        .profile-card .gps-info {
+            margin-top: 8px;
+            padding: 8px;
+            background: #e8f0fe;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #0066ff;
+        }
+        .profile-menu {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .profile-menu .menu-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            align-items: center;
+        }
+        .profile-menu .menu-item:active { transform: scale(0.98); }
+        .profile-menu .menu-item .left { display: flex; align-items: center; gap: 12px; }
+        .profile-menu .menu-item .left .icon { font-size: 20px; }
+        .profile-menu .menu-item .left .text { font-weight: 500; }
+        .profile-menu .menu-item .arrow { color: #999; }
+
+        /* ===== TELA DE DETALHES ===== */
+        .detail-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .detail-card .prof-name {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .detail-card .prof-specialty {
+            text-align: center;
+            color: #666;
+        }
+        .detail-card .prof-rating {
+            text-align: center;
+            font-size: 18px;
+            color: #f5a623;
+            margin: 8px 0 16px;
+        }
+        .detail-card .prof-about {
+            margin: 16px 0;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .detail-card .prof-about h4 { margin-bottom: 6px; }
+        .detail-card .prof-about p { font-size: 14px; color: #555; line-height: 1.6; }
+
+        /* ===== MODAL DE SOLICITAÇÃO ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9998;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px 24px 0 0;
+            padding: 30px 24px;
+            max-width: 430px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        .modal-content .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .modal-content .modal-subtitle {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .modal-content .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            transition: .3s;
+            background: #f8f9fa;
+            resize: vertical;
+            min-height: 80px;
+        }
+        .modal-content .form-group textarea:focus {
+            border-color: #0066ff;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0,102,255,0.1);
+        }
+        .char-counter {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+        .char-counter.limit {
+            color: #ff4444;
+        }
+
+        /* ===== UPLOAD DE FOTOS ===== */
+        .photo-upload-area {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 10px 0 16px;
+        }
+        .photo-upload-box {
+            aspect-ratio: 1;
+            border: 2px dashed #d4d4d4;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: .3s;
+            background: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+        }
+        .photo-upload-box:active { transform: scale(0.95); }
+        .photo-upload-box .icon { font-size: 28px; color: #999; }
+        .photo-upload-box .label { font-size: 10px; color: #999; margin-top: 4px; }
+        .photo-upload-box.has-image { border-color: #0066ff; background: white; }
+        .photo-upload-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .photo-upload-box .remove-photo {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(255,68,68,0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .photo-upload-box.has-image .remove-photo {
+            display: flex;
+        }
+        .photo-upload-box input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .photo-upload-box .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-upload-box.has-image .placeholder {
+            display: none;
+        }
+
+        /* ===== BOTÕES MODAL ===== */
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .modal-actions .btn-primary {
+            flex: 2;
+            padding: 16px;
+            background: #0066ff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: .2s;
+        }
+        .modal-actions .btn-primary:active { transform: scale(0.97); }
+        .modal-actions .btn-secondary {
+            flex: 1;
+            padding: 16px;
+            background: #e8e8e8;
+            color: #333;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: .2s;
+        }
+        .modal-actions .btn-secondary:active { transform: scale(0.97); }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 400px) {
+            .category-item { min-width: 60px; padding: 10px 8px; }
+            .category-item .icon { font-size: 22px; }
+            .category-item .name { font-size: 10px; }
+            .professional-card { padding: 12px; }
+            .professional-avatar { width: 46px; height: 46px; font-size: 20px; }
+            .login-container { padding: 30px 20px; }
+            .photo-upload-area { gap: 8px; }
+        }
+        @media (min-width: 500px) {
+            body { max-width: 430px; margin: 0 auto; border-left: 1px solid #ddd; border-right: 1px solid #ddd; box-shadow: 0 0 40px rgba(0,0,0,0.08); min-height: 100vh; background: #f0f2f5; }
+        }
+
+        .back-btn {
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px 8px;
+        }
+        .back-btn:active { transform: scale(0.9); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-state .icon { font-size: 60px; margin-bottom: 16px; }
+        .empty-state h3 { color: #333; margin-bottom: 8px; }
+
+        .verified-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            font-size: 10px;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        /* ===== SCROLLBAR MODAL ===== */
+        .modal-content::-webkit-scrollbar { width: 4px; }
+        .modal-content::-webkit-scrollbar-track { background: transparent; }
+        .modal-content::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================ -->
+    <!-- ===== TELA DE LOGIN OBRIGATÓRIA ===== -->
+    <!-- ============================================ -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="logo">Pra<span>Já</span></div>
+            <div class="subtitle">
+                🌟 <strong>Chapecó-SC</strong> • Encontre profissionais perto de você
+            </div>
+
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <div class="input-icon">
+                    <span class="icon">👤</span>
+                    <input type="text" id="loginName" placeholder="Digite seu nome completo" value="Maicon Deiques">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>CPF</label>
+                <div class="input-icon">
+                    <span class="icon">🆔</span>
+                    <input type="text" id="loginCpf" placeholder="Digite seu CPF" value="38283512803" maxlength="11">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Telefone</label>
+                <div class="input-icon">
+                    <span class="icon">📱</span>
+                    <input type="text" id="loginPhone" placeholder="Digite seu telefone" value="49991387566">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Endereço</label>
+                <div class="input-icon">
+                    <span class="icon">📍</span>
+                    <input type="text" id="loginAddress" placeholder="Digite seu endereço" value="Rua Arthur João Lara, 1049E">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Cidade / Estado</label>
+                <div class="input-icon">
+                    <span class="icon">🏙️</span>
+                    <input type="text" id="loginCity" placeholder="Cidade - Estado" value="Chapecó - Santa Catarina">
+                </div>
+            </div>
+
+            <div id="loginError" class="login-error">
+                ⚠️ Por favor, preencha todos os campos corretamente.
+            </div>
+
+            <button class="btn-login" id="loginBtn" onclick="handleLogin()">
+                🚀 Entrar no PraJá
+            </button>
+
+            <div class="login-footer">
+                Ao entrar você concorda com os <a href="#">Termos de Uso</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- ===== APP ===== -->
+    <!-- ============================================ -->
+    <div id="appContent" style="display:none;">
+
+        <!-- ===== STATUS BAR ===== -->
+        <div class="status-bar">
+            <span class="time" id="clock">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span id="gpsStatus">📍</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <!-- ===== HEADER ===== -->
+        <header class="app-header">
+            <div class="logo" id="headerLogo">Pra<span>Já</span></div>
+            <div class="header-actions" id="headerActions">
+                <span onclick="showToast('🔔 Você tem 3 notificações não lidas')">
+                    🔔
+                    <span class="badge-header">3</span>
+                </span>
+                <span onclick="navigateTo('chat')">
+                    💬
+                    <span class="badge-header">0</span>
+                </span>
+            </div>
+            <div class="header-actions" id="headerBack" style="display:none;">
+                <span class="back-btn" onclick="goBack()">←</span>
+            </div>
+        </header>
+
+        <!-- ===== TOAST ===== -->
+        <div id="toast" class="toast"></div>
+
+        <!-- ============================================ -->
+        <!-- ===== PÁGINA INICIAL ===== -->
+        <!-- ============================================ -->
+        <div id="page-home" class="page active">
+            <!-- BARRA DE PESQUISA -->
+            <div class="search-bar">
+                <span class="icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Buscar profissional ou serviço..." oninput="filterProfessionals()">
+                <span class="icon" onclick="getLocation()">🎯</span>
+            </div>
+
+            <div class="container">
+                <!-- LOCALIZAÇÃO -->
+                <div class="location-section">
+                    <div class="location-info">
+                        <span class="pin">📍</span>
+                        <div class="address">
+                            <span id="userLocation">Chapecó - Santa Catarina</span>
+                            <small id="userDistance">Rua Arthur João Lara, 1049E</small>
+                        </div>
+                    </div>
+                    <div class="location-action" onclick="getLocation()">
+                        📡 GPS
+                    </div>
+                </div>
+
+                <!-- CATEGORIAS -->
+                <div class="section-title">
+                    Categorias
+                    <a onclick="showToast('📂 Todas as categorias disponíveis em Chapecó')">Ver todas →</a>
+                </div>
+                <div class="categories-scroll" id="categoriesContainer"></div>
+
+                <!-- BANNER -->
+                <div class="banner" onclick="showToast('🎉 Ofertas especiais para Chapecó!')">
+                    <h3>🔥 Profissionais em Chapecó</h3>
+                    <p>Encontre os melhores prestadores de serviço da sua região</p>
+                    <button class="btn-banner" onclick="event.stopPropagation(); showToast('🎉 Carregando ofertas...')">Ver ofertas</button>
+                    <span class="emoji-bg">⚡</span>
+                </div>
+
+                <!-- PROFISSIONAIS -->
+                <div class="section-title">
+                    Profissionais próximos a você
+                    <a onclick="showToast('👥 Todos os profissionais de Chapecó')">Ver todos →</a>
+                </div>
+                <div class="professional-list" id="professionalsList"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PÁGINA DE PEDIDOS ===== -->
+        <!-- ============================================ -->
+        <div id="page-orders" class="page">
+            <div class="container" style="padding-top:20px;">
+                <h2 style="margin-bottom:16px;">📋 Meus Pedidos</h2>
+                <div class="order-list" id="ordersList"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PÁGINA DE CHAT ===== -->
+        <!-- ============================================ -->
+        <div id="page-chat" class="page">
+            <div class="container" style="padding-top:20px;">
+                <h2 style="margin-bottom:16px;">💬 Conversas</h2>
+                <div class="chat-list" id="chatList"></div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PÁGINA DE PERFIL ===== -->
+        <!-- ============================================ -->
+        <div id="page-profile" class="page">
+            <div class="container" style="padding-top:20px;">
+                <div class="profile-card">
+                    <div class="avatar-big">👤</div>
+                    <div class="name" id="profileName">Maicon Deiques</div>
+                    <div class="cpf" id="profileCpf">CPF: 382.835.128-03</div>
+                    <div class="phone" id="profilePhone">📱 (49) 99138-7566</div>
+                    <div class="address" id="profileAddress">
+                        📍 Rua Arthur João Lara, 1049E<br>
+                        Chapecó - Santa Catarina
+                    </div>
+                    <div class="gps-info" id="gpsInfo">
+                        📡 GPS: Aguardando localização...
+                    </div>
+                    <div style="margin-top:10px;">
+                        <span class="verified-badge">✅ Verificado</span>
+                    </div>
+                </div>
+                <div class="profile-menu">
+                    <div class="menu-item" onclick="showToast('✏️ Editar perfil')">
+                        <div class="left"><span class="icon">✏️</span><span class="text">Editar Perfil</span></div>
+                        <span class="arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="showToast('💳 Formas de pagamento')">
+                        <div class="left"><span class="icon">💳</span><span class="text">Pagamentos</span></div>
+                        <span class="arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="showToast('🔔 Configurar notificações')">
+                        <div class="left"><span class="icon">🔔</span><span class="text">Notificações</span></div>
+                        <span class="arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="showToast('❓ Central de ajuda')">
+                        <div class="left"><span class="icon">❓</span><span class="text">Ajuda</span></div>
+                        <span class="arrow">→</span>
+                    </div>
+                    <div class="menu-item" onclick="logout()" style="color:#ff4444;">
+                        <div class="left"><span class="icon">🚪</span><span class="text">Sair</span></div>
+                        <span class="arrow">→</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== PÁGINA DE DETALHES ===== -->
+        <!-- ============================================ -->
+        <div id="page-detail" class="page">
+            <div class="container" style="padding-top:20px;">
+                <div class="detail-card" id="detailContent">
+                    <div style="text-align:center; font-size:64px;" id="detailAvatar">👨‍🔧</div>
+                    <div class="prof-name" id="detailName">Carlos Eduardo</div>
+                    <div class="prof-specialty" id="detailSpecialty">Eletricista • 8 anos</div>
+                    <div class="prof-rating" id="detailRating">⭐ 4.9 (127 avaliações)</div>
+                    <div class="prof-about">
+                        <h4>Sobre o profissional</h4>
+                        <p id="detailAbout">Especialista em instalações elétricas residenciais e comerciais na região de Chapecó. Atendimento 24h para emergências.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top:16px;">
+                        <div style="flex:1; text-align:center; background:#f8f9fa; padding:12px; border-radius:12px;">
+                            <div style="font-weight:700; color:#0066ff;" id="detailPrice">R$ 70</div>
+                            <div style="font-size:12px; color:#999;">/hora</div>
+                        </div>
+                        <div style="flex:1; text-align:center; background:#f8f9fa; padding:12px; border-radius:12px;">
+                            <div style="font-weight:700; color:#0066ff;" id="detailDistance">1.2 km</div>
+                            <div style="font-size:12px; color:#999;">distância</div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="openServiceModal()">📞 Solicitar Serviço</button>
+                    <button class="btn-secondary" onclick="showToast('💬 Conversa iniciada com o profissional')">💬 Enviar Mensagem</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ===== MODAL DE SOLICITAÇÃO ===== -->
+        <!-- ============================================ -->
+        <div class="modal-overlay" id="serviceModal">
+            <div class="modal-content">
+                <div class="modal-title">📋 Solicitar Serviço</div>
+                <div class="modal-subtitle" id="modalProfessional">Profissional: <strong>Carlos Eduardo</strong></div>
+
+                <!-- Descrição -->
+                <div class="form-group">
+                    <label>Descrição do serviço <span style="color:#999;font-weight:400;">(máx. 150 caracteres)</span></label>
+                    <textarea id="serviceDescription" placeholder="Descreva detalhadamente o serviço que precisa..." maxlength="150" oninput="updateCharCounter()"></textarea>
+                    <div class="char-counter" id="charCounter">0 / 150</div>
+                </div>
+
+                <!-- Fotos -->
+                <div class="form-group">
+                    <label>📸 Fotos do serviço <span style="color:#999;font-weight:400;">(até 3 fotos)</span></label>
+                    <div class="photo-upload-area" id="photoUploadArea">
+                        <div class="photo-upload-box" id="photoBox1" onclick="document.getElementById('photoInput1').click()">
+                            <input type="file" id="photoInput1" accept="image/*" onchange="handlePhotoUpload(1, this)">
+                            <div class="placeholder">
+                                <span class="icon">📷</span>
+                                <span class="label">Foto 1</span>
+                            </div>
+                            <button class="remove-photo" onclick="event.stopPropagation(); removePhoto(1)">✕</button>
+                        </div>
+                        <div class="photo-upload-box" id="photoBox2" onclick="document.getElementById('photoInput2').click()">
+                            <input type="file" id="photoInput2" accept="image/*" onchange="handlePhotoUpload(2, this)">
+                            <div class="placeholder">
+                                <span class="icon">📷</span>
+                                <span class="label">Foto 2</span>
+                            </div>
+                            <button class="remove-photo" onclick="event.stopPropagation(); removePhoto(2)">✕</button>
+                        </div>
+                        <div class="photo-upload-box" id="photoBox3" onclick="document.getElementById('photoInput3').click()">
+                            <input type="file" id="photoInput3" accept="image/*" onchange="handlePhotoUpload(3, this)">
+                            <div class="placeholder">
+                                <span class="icon">📷</span>
+                                <span class="label">Foto 3</span>
+                            </div>
+                            <button class="remove-photo" onclick="event.stopPropagation(); removePhoto(3)">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn-secondary" onclick="closeServiceModal()">Cancelar</button>
+                    <button class="btn-primary" id="submitServiceBtn" onclick="submitService()">✅ Enviar Solicitação</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BOTÃO FLUTUANTE ===== -->
+        <button class="fab" onclick="openServiceModal()">➕</button>
+
+        <!-- ===== NAVEGAÇÃO INFERIOR ===== -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home" onclick="navigateTo('home')">
+                <span class="icon">🏠</span>
+                <span class="label">Início</span>
+            </button>
+            <button class="nav-item" data-page="orders" onclick="navigateTo('orders')">
+                <span class="icon">📋</span>
+                <span class="label">Pedidos</span>
+                <span class="badge" id="ordersBadge">0</span>
+            </button>
+            <button class="nav-item" data-page="chat" onclick="navigateTo('chat')">
+                <span class="icon">💬</span>
+                <span class="label">Chat</span>
+                <span class="badge" id="chatBadge">0</span>
+            </button>
+            <button class="nav-item" data-page="profile" onclick="navigateTo('profile')">
+                <span class="icon">👤</span>
+                <span class="label">Perfil</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // ============================================================
+        // ===== DADOS DO USUÁRIO =====
+        // ============================================================
+        const userData = {
+            name: 'Maicon Deiques',
+            cpf: '382.835.128-03',
+            phone: '(49) 99138-7566',
+            address: 'Rua Arthur João Lara, 1049E',
+            city: 'Chapecó',
+            state: 'Santa Catarina'
+        };
+
+        let userLocation = {
+            lat: null,
+            lng: null,
+            address: 'Rua Arthur João Lara, 1049E, Chapecó-SC'
+        };
+
+        // ============================================================
+        // ===== DADOS DOS PROFISSIONAIS (Chapecó-SC) =====
+        // ============================================================
+        const professionals = [
+            { id: 1, name: 'Carlos Eduardo', avatar: '👨‍🔧', specialty: 'Eletricista', experience: '8 anos', rating: 4.9, reviews: 127, price: 70, distance: '1.2 km', about: 'Especialista em instalações elétricas residenciais e comerciais. Atendimento 24h para emergências em Chapecó.' },
+            { id: 2, name: 'Fernando Mello', avatar: '👨‍🔧', specialty: 'Eletricista', experience: '12 anos', rating: 4.8, reviews: 89, price: 75, distance: '3.5 km', about: 'Automação residencial, instalação de quadros de distribuição e manutenção elétrica industrial.' },
+            { id: 3, name: 'Ana Carolina', avatar: '👩‍🔧', specialty: 'Encanadora', experience: '6 anos', rating: 4.8, reviews: 94, price: 65, distance: '2.5 km', about: 'Especialista em hidráulica, vazamentos, instalações de banheiros e cozinhas em Chapecó.' },
+            { id: 4, name: 'Roberto Alves', avatar: '👨‍🔧', specialty: 'Encanador', experience: '10 anos', rating: 4.7, reviews: 156, price: 60, distance: '4.0 km', about: 'Consertos de vazamentos, desentupimentos, instalação de aquecedores e bombas d\'água.' },
+            { id: 5, name: 'Mariana Oliveira', avatar: '🧹', specialty: 'Diarista', experience: '4 anos', rating: 4.7, reviews: 56, price: 50, distance: '3.8 km', about: 'Limpeza pesada, organização e manutenção de residências. Produtos próprios e certificados.' },
+            { id: 6, name: 'Patrícia Lima', avatar: '🧹', specialty: 'Diarista', experience: '7 anos', rating: 4.6, reviews: 78, price: 55, distance: '2.8 km', about: 'Especialista em limpeza pós-obra e faxina completa. Atendimento em toda Chapecó.' },
+            { id: 7, name: 'Roberto Pereira', avatar: '👨‍🏭', specialty: 'Pedreiro', experience: '15 anos', rating: 4.9, reviews: 203, price: 80, distance: '4.2 km', about: 'Construção e reformas em Chapecó. Especialista em alvenaria, reboco, contrapiso e acabamentos.' },
+            { id: 8, name: 'João Silva', avatar: '👨‍🏭', specialty: 'Pedreiro', experience: '8 anos', rating: 4.5, reviews: 67, price: 70, distance: '5.5 km', about: 'Reformas residenciais, construção de muros, calçadas e pequenas obras.' },
+            { id: 9, name: 'Patrícia Flores', avatar: '🎨', specialty: 'Pintora', experience: '7 anos', rating: 4.6, reviews: 78, price: 55, distance: '2.0 km', about: 'Pintura interna e externa com acabamento impecável. Trabalhos residenciais e comerciais.' },
+            { id: 10, name: 'André Ramos', avatar: '🎨', specialty: 'Pintor', experience: '5 anos', rating: 4.4, reviews: 45, price: 50, distance: '3.2 km', about: 'Pintura de acabamento, texturas, gesso e decoração de interiores.' },
+            { id: 11, name: 'Fernando Mendes', avatar: '🔩', specialty: 'Mecânico', experience: '12 anos', rating: 4.8, reviews: 156, price: 75, distance: '3.5 km', about: 'Mecânica geral e manutenção preventiva. Atendimento em Chapecó com serviço de guincho.' },
+            { id: 12, name: 'Rafael Costa', avatar: '🔩', specialty: 'Mecânico', experience: '6 anos', rating: 4.3, reviews: 34, price: 60, distance: '6.0 km', about: 'Especialista em motor, suspensão e freios. Orçamento sem compromisso.' },
+            { id: 13, name: 'Juliana Costa', avatar: '🌿', specialty: 'Jardineira', experience: '5 anos', rating: 4.5, reviews: 43, price: 45, distance: '5.0 km', about: 'Paisagismo, jardinagem e manutenção de áreas verdes. Jardins sustentáveis.' },
+            { id: 14, name: 'Marcos Vinícius', avatar: '🌿', specialty: 'Jardineiro', experience: '8 anos', rating: 4.4, reviews: 38, price: 50, distance: '4.8 km', about: 'Corte de grama, poda de árvores, plantio e manutenção de jardins.' },
+            { id: 15, name: 'André Luiz', avatar: '🛋️', specialty: 'Montador de Móveis', experience: '6 anos', rating: 4.7, reviews: 89, price: 50, distance: '1.8 km', about: 'Montagem de móveis planejados e sob medida. Atendimento rápido em Chapecó.' },
+            { id: 16, name: 'Paulo Sérgio', avatar: '🛋️', specialty: 'Montador de Móveis', experience: '4 anos', rating: 4.2, reviews: 56, price: 45, distance: '3.0 km', about: 'Montagem de móveis de cozinha, quarto e sala. Instalação de eletrodomésticos.' },
+            { id: 17, name: 'Cristiane Martins', avatar: '👩‍🍳', specialty: 'Cozinheira', experience: '10 anos', rating: 4.8, reviews: 92, price: 60, distance: '2.1 km', about: 'Cozinha para eventos, festas e refeições diárias. Especialista em comida caseira.' },
+            { id: 18, name: 'Lucas Oliveira', avatar: '📸', specialty: 'Fotógrafo', experience: '8 anos', rating: 4.9, reviews: 134, price: 80, distance: '3.5 km', about: 'Fotografia de eventos, casamentos, aniversários e ensaios em Chapecó.' },
+            { id: 19, name: 'Gabriela Santos', avatar: '💪', specialty: 'Personal Trainer', experience: '6 anos', rating: 4.7, reviews: 67, price: 65, distance: '2.5 km', about: 'Treinos personalizados em casa, academia ou ao ar livre. Avaliação física completa.' },
+            { id: 20, name: 'Bruno Rocha', avatar: '🚚', specialty: 'Fretes e Mudanças', experience: '9 anos', rating: 4.6, reviews: 78, price: 90, distance: '4.0 km', about: 'Transporte de mudanças, fretes e entregas em Chapecó e região. Caminhão com baú.' },
+            { id: 21, name: 'Amanda Nunes', avatar: '👩‍🏫', specialty: 'Professora Particular', experience: '5 anos', rating: 4.5, reviews: 56, price: 55, distance: '3.0 km', about: 'Aulas particulares de matemática, português e inglês para todos os níveis.' },
+            { id: 22, name: 'Ricardo Almeida', avatar: '🖥️', specialty: 'Técnico de Informática', experience: '7 anos', rating: 4.4, reviews: 45, price: 60, distance: '2.8 km', about: 'Manutenção de computadores, redes e suporte técnico em Chapecó.' },
+            { id: 23, name: 'Fernanda Lima', avatar: '🧵', specialty: 'Costureira', experience: '12 anos', rating: 4.8, reviews: 89, price: 50, distance: '1.5 km', about: 'Costura em geral, reformas, ajustes e confecção de roupas sob medida.' },
+            { id: 24, name: 'Daniel Ferreira', avatar: '🔑', specialty: 'Chaveiro', experience: '10 anos', rating: 4.7, reviews: 134, price: 55, distance: '2.0 km', about: 'Chaves codificadas, abertura de portas, cofres e carros em Chapecó.' }
+        ];
+
+        const categories = [
+            { icon: '🔌', name: 'Eletricista' },
+            { icon: '🔧', name: 'Encanador' },
+            { icon: '🧹', name: 'Diarista' },
+            { icon: '🔨', name: 'Pedreiro' },
+            { icon: '🎨', name: 'Pintor' },
+            { icon: '🔩', name: 'Mecânico' },
+            { icon: '🌿', name: 'Jardineiro' },
+            { icon: '🛋️', name: 'Montador' },
+            { icon: '📸', name: 'Fotógrafo' },
+            { icon: '💪', name: 'Personal' },
+            { icon: '👩‍🍳', name: 'Cozinheira' },
+            { icon: '🚚', name: 'Fretes' },
+            { icon: '👩‍🏫', name: 'Professor' },
+            { icon: '🖥️', name: 'TI' },
+            { icon: '🧵', name: 'Costureira' },
+            { icon: '🔑', name: 'Chaveiro' }
+        ];
+
+        let orders = [];
+        let chats = [];
+        let currentPage = 'home';
+        let previousPage = 'home';
+        let selectedCategory = null;
+        let filteredProfessionals = [...professionals];
+        let isLoggedIn = false;
+
+        // ===== VARIÁVEIS PARA FOTOS =====
+        let uploadedPhotos = { 1: null, 2: null, 3: null };
+        let photoCount = 0;
+
+        // ============================================================
+        // ===== GEOLOCALIZAÇÃO =====
+        // ============================================================
+        function getLocation() {
+            if (!navigator.geolocation) {
+                showToast('⚠️ Seu dispositivo não suporta GPS');
+                return;
+            }
+
+            showToast('📍 Obtendo localização...');
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    userLocation.lat = position.coords.latitude;
+                    userLocation.lng = position.coords.longitude;
+
+                    // Atualiza interface
+                    document.getElementById('gpsStatus').textContent = '📍';
+                    document.getElementById('gpsInfo').textContent = 
+                        '📡 GPS: Ativo - ' + userLocation.lat.toFixed(6) + ', ' + userLocation.lng.toFixed(6);
+
+                    // Busca endereço via reverse geocoding
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLocation.lat}&lon=${userLocation.lng}&zoom=18&addressdetails=1`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data && data.display_name) {
+                                const parts = data.display_name.split(',');
+                                const street = parts[0] || 'Rua desconhecida';
+                                const city = parts[parts.length - 3] || 'Chapecó';
+                                const state = parts[parts.length - 2] || 'Santa Catarina';
+                                userLocation.address = street + ', ' + city + '-' + state;
+                                document.getElementById('userLocation').textContent = city + ' - ' + state;
+                                document.getElementById('userDistance').textContent = street;
+                                showToast('📍 Localização atualizada via GPS');
+                                updateDistances();
+                            }
+                        })
+                        .catch(() => {
+                            showToast('📍 Localização obtida via GPS (endereço aproximado)');
+                        });
+
+                    document.getElementById('gpsStatus').textContent = '📍';
+                },
+                function(error) {
+                    console.error('Erro GPS:', error);
+                    let msg = '❌ Não foi possível obter localização';
+                    if (error.code === 1) msg = '❌ Permissão de localização negada';
+                    if (error.code === 2) msg = '❌ Sinal de GPS indisponível';
+                    if (error.code === 3) msg = '⏳ Timeout - tente novamente';
+                    showToast(msg);
+                    document.getElementById('gpsStatus').textContent = '❌';
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        function updateDistances() {
+            // Simula atualização de distâncias baseado na localização
+            const distances = ['0.8 km', '1.5 km', '2.2 km', '3.0 km', '1.8 km', '2.5 km', '3.8 km', '4.5 km', '1.2 km', '2.8 km', '3.2 km', '5.5 km', '4.8 km', '4.2 km', '1.5 km', '2.7 km', '1.8 km', '3.0 km', '2.1 km', '3.5 km', '2.5 km', '2.0 km', '1.0 km', '1.8 km'];
+            professionals.forEach((p, i) => {
+                p.distance = distances[i % distances.length];
+            });
+            filterProfessionals();
+        }
+
+        // ============================================================
+        // ===== FUNÇÕES DE LOGIN =====
+        // ============================================================
+        function handleLogin() {
+            const name = document.getElementById('loginName').value.trim();
+            const cpf = document.getElementById('loginCpf').value.trim();
+            const phone = document.getElementById('loginPhone').value.trim();
+            const address = document.getElementById('loginAddress').value.trim();
+            const city = document.getElementById('loginCity').value.trim();
+
+            const errorDiv = document.getElementById('loginError');
+
+            if (!name || name.length < 3) {
+                errorDiv.textContent = '⚠️ Digite seu nome completo (mínimo 3 caracteres)';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            if (!cpf || cpf.length < 11) {
+                errorDiv.textContent = '⚠️ Digite um CPF válido (11 dígitos)';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            if (!phone || phone.length < 10) {
+                errorDiv.textContent = '⚠️ Digite um telefone válido (com DDD)';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            if (!address || address.length < 5) {
+                errorDiv.textContent = '⚠️ Digite seu endereço completo';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            if (!city || city.length < 3) {
+                errorDiv.textContent = '⚠️ Digite sua cidade e estado';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            errorDiv.classList.remove('show');
+
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Entrando...';
+
+            setTimeout(() => {
+                userData.name = name;
+                userData.cpf = cpf;
+                userData.phone = phone;
+                userData.address = address;
+                const cityParts = city.split('-');
+                userData.city = cityParts[0].trim();
+                userData.state = cityParts.length > 1 ? cityParts[1].trim() : 'SC';
+
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('appContent').style.display = 'block';
+                isLoggedIn = true;
+
+                updateProfile();
+                showToast('✅ Bem-vindo(a) ' + name + '!');
+
+                // Tenta obter localização automaticamente
+                setTimeout(getLocation, 1000);
+
+                btn.disabled = false;
+                btn.textContent = '🚀 Entrar no PraJá';
+            }, 1500);
+        }
+
+        function updateProfile() {
+            document.getElementById('profileName').textContent = userData.name;
+            document.getElementById('profileCpf').textContent = 'CPF: ' + userData.cpf;
+            document.getElementById('profilePhone').textContent = '📱 ' + userData.phone;
+            document.getElementById('profileAddress').innerHTML = 
+                '📍 ' + userData.address + '<br>' + userData.city + ' - ' + userData.state;
+        }
+
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                isLoggedIn = false;
+                document.getElementById('appContent').style.display = 'none';
+                document.getElementById('loginPage').classList.remove('hidden');
+                showToast('👋 Até logo!');
+            }
+        }
+
+        // ============================================================
+        // ===== FUNÇÕES DO APP =====
+        // ============================================================
+
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').textContent = h + ':' + m;
+        }
+        updateClock();
+        setInterval(updateClock, 10000);
+
+        let toastTimeout;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function navigateTo(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            const targetPage = document.getElementById('page-' + page);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.page === page);
+            });
+
+            const isDetail = page === 'detail';
+            document.getElementById('headerLogo').style.display = isDetail ? 'none' : 'block';
+            document.getElementById('headerActions').style.display = isDetail ? 'none' : 'flex';
+            document.getElementById('headerBack').style.display = isDetail ? 'flex' : 'none';
+
+            if (page !== 'detail') {
+                previousPage = currentPage;
+                currentPage = page;
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function goBack() {
+            navigateTo(previousPage || 'home');
+        }
+
+        // ============================================================
+        // ===== MODAL DE SOLICITAÇÃO =====
+        // ============================================================
+        function openServiceModal() {
+            const prof = window._selectedProfessional;
+            if (!prof) {
+                showToast('⚠️ Selecione um profissional primeiro');
+                return;
+            }
+
+            document.getElementById('modalProfessional').innerHTML = 
+                'Profissional: <strong>' + prof.name + '</strong> (' + prof.specialty + ')';
+            document.getElementById('serviceDescription').value = '';
+            document.getElementById('charCounter').textContent = '0 / 150';
+            
+            // Reseta fotos
+            for (let i = 1; i <= 3; i++) {
+                uploadedPhotos[i] = null;
+                const box = document.getElementById('photoBox' + i);
+                box.classList.remove('has-image');
+                box.querySelector('img')?.remove();
+                const placeholder = box.querySelector('.placeholder');
+                if (placeholder) placeholder.style.display = 'flex';
+                const input = document.getElementById('photoInput' + i);
+                if (input) input.value = '';
+            }
+            photoCount = 0;
+
+            document.getElementById('serviceModal').classList.add('show');
+            document.getElementById('submitServiceBtn').disabled = false;
+            document.getElementById('submitServiceBtn').textContent = '✅ Enviar Solicitação';
+        }
+
+        function closeServiceModal() {
+            document.getElementById('serviceModal').classList.remove('show');
+        }
+
+        function updateCharCounter() {
+            const textarea = document.getElementById('serviceDescription');
+            const count = textarea.value.length;
+            const counter = document.getElementById('charCounter');
+            counter.textContent = count + ' / 150';
+            if (count > 140) {
+                counter.classList.add('limit');
+            } else {
+                counter.classList.remove('limit');
+            }
+        }
+
+        // ===== UPLOAD DE FOTOS =====
+        function handlePhotoUpload(index, input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('⚠️ A foto deve ter no máximo 5MB');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const box = document.getElementById('photoBox' + index);
+                
+                // Remove imagem existente se houver
+                const existingImg = box.querySelector('img');
+                if (existingImg) existingImg.remove();
+
+                // Adiciona nova imagem
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Foto ' + index;
+                box.appendChild(img);
+
+                box.classList.add('has-image');
+                const placeholder = box.querySelector('.placeholder');
+                if (placeholder) placeholder.style.display = 'none';
+
+                uploadedPhotos[index] = e.target.result;
+                photoCount = Object.values(uploadedPhotos).filter(p => p !== null).length;
+
+                showToast('📸 Foto ' + index + ' adicionada');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePhoto(index) {
+            const box = document.getElementById('photoBox' + index);
+            const img = box.querySelector('img');
+            if (img) img.remove();
+            box.classList.remove('has-image');
+            const placeholder = box.querySelector('.placeholder');
+            if (placeholder) placeholder.style.display = 'flex';
+            const input = document.getElementById('photoInput' + index);
+            if (input) input.value = '';
+            uploadedPhotos[index] = null;
+            photoCount = Object.values(uploadedPhotos).filter(p => p !== null).length;
+            showToast('🗑️ Foto ' + index + ' removida');
+        }
+
+        // ===== ENVIAR SOLICITAÇÃO =====
+        function submitService() {
+            const description = document.getElementById('serviceDescription').value.trim();
+            const prof = window._selectedProfessional;
+
+            if (!prof) {
+                showToast('⚠️ Profissional não selecionado');
+                return;
+            }
+
+            if (!description || description.length < 10) {
+                showToast('⚠️ Descreva o serviço com pelo menos 10 caracteres');
+                document.getElementById('serviceDescription').focus();
+                return;
+            }
+
+            if (description.length > 150) {
+                showToast('⚠️ A descrição excede 150 caracteres');
+                return;
+            }
+
+            const btn = document.getElementById('submitServiceBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Enviando...';
+
+            setTimeout(() => {
+                const now = new Date();
+                const dateStr = now.toLocaleString('pt-BR', { 
+                    day: '2-digit', 
+                    month: '2-digit', 
+                    year: 'numeric',
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+
+                const photos = [];
+                for (let i = 1; i <= 3; i++) {
+                    if (uploadedPhotos[i]) {
+                        photos.push(uploadedPhotos[i]);
+                    }
+                }
+
+                const newOrder = {
+                    id: orders.length + 1,
+                    professional: prof.name,
+                    service: prof.specialty,
+                    price: prof.price,
+                    date: dateStr,
+                    status: 'pending',
+                    statusText: 'Pendente',
+                    client: userData.name,
+                    location: userData.address + ', ' + userData.city + '-' + userData.state,
+                    description: description,
+                    photos: photos,
+                    gps: userLocation.lat && userLocation.lng ? 
+                        userLocation.lat.toFixed(6) + ', ' + userLocation.lng.toFixed(6) : 
+                        'Não disponível'
+                };
+
+                orders.unshift(newOrder);
+                updateOrdersBadge();
+
+                // Adiciona ao chat
+                const chatExists = chats.some(c => c.name === prof.name);
+                if (!chatExists) {
+                    chats.unshift({
+                        id: chats.length + 1,
+                        name: prof.name,
+                        avatar: prof.avatar,
+                        lastMsg: '📋 Solicitação enviada: ' + description.substring(0, 40) + '...',
+                        time: now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                        unread: 1
+                    });
+                    updateChatBadge();
+                }
+
+                closeServiceModal();
+                showToast('✅ Solicitação enviada com sucesso!');
+                
+                btn.disabled = false;
+                btn.textContent = '✅ Enviar Solicitação';
+
+                setTimeout(() => navigateTo('orders'), 600);
+            }, 1200);
+        }
+
+        // ============================================================
+        // ===== RENDERIZAÇÃO =====
+        // ============================================================
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = categories.map((cat, index) => `
+                    <div class="category-item ${selectedCategory === index ? 'selected' : ''}" 
+                         onclick="selectCategory(${index})">
+                        <span class="icon">${cat.icon}</span>
+                        <span class="name">${cat.name}</span>
+                    </div>
+                `).join('');
+        }
+
+        function selectCategory(index) {
+            if (selectedCategory === index) {
+                selectedCategory = null;
+            } else {
+                selectedCategory = index;
+                showToast('🔍 Filtrando por: ' + categories[index].name + ' em Chapecó');
+            }
+            renderCategories();
+            filterProfessionals();
+        }
+
+        function renderProfessionals(pros) {
+            const container = document.getElementById('professionalsList');
+            if (pros.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">🔍</div>
+                            <h3>Nenhum profissional encontrado</h3>
+                            <p>Tente ajustar sua busca ou categoria</p>
+                            <p style="font-size:12px; color:#999; margin-top:8px;">Temos ${professionals.length} profissionais em Chapecó</p>
+                        </div>
+                    `;
+                return;
+            }
+            container.innerHTML = pros.map(p => `
+                    <div class="professional-card" onclick="openDetail(${p.id})">
+                        <div class="professional-avatar">${p.avatar}</div>
+                        <div class="professional-info">
+                            <div class="name">${p.name}</div>
+                            <div class="specialty">${p.specialty} • ${p.experience}</div>
+                            <div class="rating">⭐ ${p.rating} <span>(${p.reviews} avaliações)</span></div>
+                        </div>
+                        <div class="professional-price">
+                            <div class="price">R$ ${p.price}</div>
+                            <div class="per-hour">/hora</div>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function filterProfessionals() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            let filtered = [...professionals];
+
+            if (selectedCategory !== null) {
+                const catName = categories[selectedCategory].name.toLowerCase();
+                filtered = filtered.filter(p =>
+                    p.specialty.toLowerCase().includes(catName) ||
+                    p.name.toLowerCase().includes(catName)
+                );
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(p =>
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    p.specialty.toLowerCase().includes(searchTerm) ||
+                    p.about.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            filteredProfessionals = filtered;
+            renderProfessionals(filtered);
+        }
+
+        function openDetail(id) {
+            const prof = professionals.find(p => p.id === id);
+            if (!prof) return;
+
+            document.getElementById('detailAvatar').textContent = prof.avatar;
+            document.getElementById('detailName').textContent = prof.name;
+            document.getElementById('detailSpecialty').textContent = prof.specialty + ' • ' + prof.experience;
+            document.getElementById('detailRating').textContent = '⭐ ' + prof.rating + ' (' + prof.reviews + ' avaliações)';
+            document.getElementById('detailAbout').textContent = prof.about;
+            document.getElementById('detailPrice').textContent = 'R$ ' + prof.price;
+            document.getElementById('detailDistance').textContent = prof.distance;
+
+            window._selectedProfessional = prof;
+
+            navigateTo('detail');
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            if (orders.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">📋</div>
+                            <h3>Nenhum pedido</h3>
+                            <p>Você ainda não fez nenhuma contratação</p>
+                            <p style="font-size:12px; color:#999; margin-top:8px;">Volte ao início e encontre profissionais em Chapecó</p>
+                        </div>
+                    `;
+                return;
+            }
+            container.innerHTML = orders.map(o => `
+                    <div class="order-card" onclick="showToast('📋 Detalhes do pedido #${o.id}')">
+                        <div class="order-header">
+                            <strong>${o.professional}</strong>
+                            <span class="status status-${o.status}">${o.statusText}</span>
+                        </div>
+                        <div class="order-detail">
+                            <strong>Serviço:</strong> ${o.service}<br>
+                            <strong>Valor:</strong> R$ ${o.price}/hora<br>
+                            <strong>Data:</strong> ${o.date}<br>
+                            <strong>Local:</strong> ${o.location || 'Chapecó-SC'}
+                            ${o.description ? `<br><strong>Descrição:</strong> ${o.description}` : ''}
+                            ${o.gps ? `<br><strong>📍 GPS:</strong> ${o.gps}` : ''}
+                        </div>
+                        ${o.photos && o.photos.length > 0 ? `
+                            <div class="order-photos">
+                                ${o.photos.map(p => `<img src="${p}" alt="Foto do serviço">`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+        }
+
+        function updateOrdersBadge() {
+            const pending = orders.filter(o => o.status === 'pending' || o.status === 'active').length;
+            const badge = document.getElementById('ordersBadge');
+            if (pending > 0) {
+                badge.textContent = pending;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function renderChats() {
+            const container = document.getElementById('chatList');
+            if (chats.length === 0) {
+                container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">💬</div>
+                            <h3>Nenhuma conversa</h3>
+                            <p>Contrate um profissional para iniciar o chat</p>
+                            <p style="font-size:12px; color:#999; margin-top:8px;">Profissionais de Chapecó estão disponíveis</p>
+                        </div>
+                    `;
+                return;
+            }
+            container.innerHTML = chats.map(c => `
+                    <div class="chat-item" onclick="showToast('💬 Conversa com ${c.name}')">
+                        <div class="avatar">${c.avatar}</div>
+                        <div class="chat-info">
+                            <div class="name">${c.name}</div>
+                            <div class="last-msg">${c.lastMsg}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="chat-time">${c.time}</div>
+                            ${c.unread > 0 ? `<div class="unread">${c.unread}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function updateChatBadge() {
+            const totalUnread = chats.reduce((acc, c) => acc + c.unread, 0);
+            const badge = document.getElementById('chatBadge');
+            if (totalUnread > 0) {
+                badge.textContent = totalUnread;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        // ===== INICIALIZAÇÃO =====
+        // ============================================================
+        renderCategories();
+        renderProfessionals(professionals);
+        renderOrders();
+        renderChats();
+        updateOrdersBadge();
+        updateChatBadge();
+
+        // ===== ENTER PARA LOGIN =====
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !isLoggedIn) {
+                handleLogin();
+            }
+        });
+
+        // ===== CLIQUE FORA DO MODAL =====
+        document.getElementById('serviceModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeServiceModal();
+            }
+        });
+
+        // ===== FEEDBACK HÁPTICO =====
+        document.querySelectorAll('.category-item, .professional-card, .fab, .btn-banner, .menu-item, .chat-item').forEach(el => {
+            el.addEventListener('touchstart', function() {
+                if (navigator.vibrate) navigator.vibrate(8);
+            });
+        });
+
+        // ===== PULL-TO-REFRESH =====
+        let touchStartY = 0;
+        document.addEventListener('touchstart', e => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchmove', e => {
+            if (currentPage !== 'home' || !isLoggedIn) return;
+            const scrollTop = window.scrollY;
+            const pullY = e.touches[0].clientY - touchStartY;
+            if (scrollTop === 0 && pullY > 80) {
+                showToast('🔄 Atualizando profissionais de Chapecó...');
+                touchStartY = e.touches[0].clientY;
+                setTimeout(() => {
+                    filterProfessionals();
+                    showToast('✅ Atualizado! ' + filteredProfessionals.length + ' profissionais disponíveis');
+                }, 800);
+            }
+        }, { passive: true });
+
+        // ===== EVENTO DE BUSCA =====
+        document.getElementById('searchInput').addEventListener('input', filterProfessionals);
+
+        // ===== NOTIFICAÇÃO PERIÓDICA =====
+        setInterval(() => {
+            if (!isLoggedIn) return;
+            const now = new Date();
+            const hour = now.getHours();
+            if (hour >= 8 && hour <= 22) {
+                const msgs = [
+                    '💬 Novo contato de ' + professionals[Math.floor(Math.random() * professionals.length)].name,
+                    '⭐ Novo profissional avaliado em Chapecó',
+                    '📋 Atualização no seu pedido',
+                    '🎉 Ofertas exclusivas para Chapecó!'
+                ];
+                const random = msgs[Math.floor(Math.random() * msgs.length)];
+                if (Math.random() < 0.12) {
+                    showToast('🔔 ' + random);
+                    if (navigator.vibrate) navigator.vibrate([50, 100, 50]);
+                }
+            }
+        }, 30000);
+
+        console.log('✅ App PraJá - Chapecó/SC');
+        console.log('👤 Usuário: ' + userData.name);
+        console.log('📍 Local: ' + userData.city + ' - ' + userData.state);
+        console.log('👥 ' + professionals.length + ' profissionais disponíveis na região');
+        console.log('📋 ' + orders.length + ' pedidos realizados');
+        console.log('💬 ' + chats.length + ' conversas ativas');
+        console.log('📸 Upload de 3 fotos disponível');
+        console.log('📝 Descrição com limite de 150 caracteres');
+    </script>
+
+</body>
+
+</html>
